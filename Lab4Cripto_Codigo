@@ -1,0 +1,71 @@
+from Crypto.Cipher import DES, AES, DES3
+from Crypto.Random import get_random_bytes
+from Crypto.Util.Padding import pad, unpad
+import binascii
+
+def adjust_key(key, required_length):
+    if len(key) < required_length:
+        key += get_random_bytes(required_length - len(key))
+    elif len(key) > required_length:
+        key = key[:required_length]
+    return key
+
+def encrypt_DES(key, iv, plaintext):
+    cipher = DES.new(key, DES.MODE_CBC, iv)
+    ciphertext = cipher.encrypt(pad(plaintext, DES.block_size))
+    return ciphertext
+
+def decrypt_DES(key, iv, ciphertext):
+    cipher = DES.new(key, DES.MODE_CBC, iv)
+    plaintext = unpad(cipher.decrypt(ciphertext), DES.block_size)
+    return plaintext
+
+def encrypt_AES(key, iv, plaintext):
+    cipher = AES.new(key, AES.MODE_CBC, iv)
+    ciphertext = cipher.encrypt(pad(plaintext, AES.block_size))
+    return ciphertext
+
+def decrypt_AES(key, iv, ciphertext):
+    cipher = AES.new(key, AES.MODE_CBC, iv)
+    plaintext = unpad(cipher.decrypt(ciphertext), AES.block_size)
+    return plaintext
+
+def encrypt_3DES(key, iv, plaintext):
+    cipher = DES3.new(key, DES3.MODE_CBC, iv)
+    ciphertext = cipher.encrypt(pad(plaintext, DES3.block_size))
+    return ciphertext
+
+def decrypt_3DES(key, iv, ciphertext):
+    cipher = DES3.new(key, DES3.MODE_CBC, iv)
+    plaintext = unpad(cipher.decrypt(ciphertext), DES3.block_size)
+    return plaintext
+
+# Entrada de datos
+texto = input("Texto a cifrar: ").encode('utf-8')
+
+# DES
+key_des = adjust_key(input("Clave para DES: ").encode('utf-8'), 8)
+iv_des = adjust_key(input("IV para DES: ").encode('utf-8'), 8)
+print(f"Clave DES ajustada: {binascii.hexlify(key_des).decode()}")
+cipher_des = encrypt_DES(key_des, iv_des, texto)
+print(f"Texto cifrado DES: {binascii.hexlify(cipher_des).decode()}")
+plain_des = decrypt_DES(key_des, iv_des, cipher_des)
+print(f"Texto descifrado DES: {plain_des.decode('utf-8')}\n")
+
+# AES-256
+key_aes = adjust_key(input("Clave para AES-256: ").encode('utf-8'), 32)
+iv_aes = adjust_key(input("IV para AES-256: ").encode('utf-8'), 16)
+print(f"Clave AES-256 ajustada: {binascii.hexlify(key_aes).decode()}")
+cipher_aes = encrypt_AES(key_aes, iv_aes, texto)
+print(f"Texto cifrado AES-256: {binascii.hexlify(cipher_aes).decode()}")
+plain_aes = decrypt_AES(key_aes, iv_aes, cipher_aes)
+print(f"Texto descifrado AES-256: {plain_aes.decode('utf-8')}\n")
+
+# 3DES
+key_3des = adjust_key(input("Clave para 3DES: ").encode('utf-8'), 24)
+iv_3des = adjust_key(input("IV para 3DES: ").encode('utf-8'), 8)
+print(f"Clave 3DES ajustada: {binascii.hexlify(key_3des).decode()}")
+cipher_3des = encrypt_3DES(key_3des, iv_3des, texto)
+print(f"Texto cifrado 3DES: {binascii.hexlify(cipher_3des).decode()}")
+plain_3des = decrypt_3DES(key_3des, iv_3des, cipher_3des)
+print(f"Texto descifrado 3DES: {plain_3des.decode('utf-8')}")
